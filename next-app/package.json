@@ -16,10 +16,10 @@
     "license": "ISC",
     "type": "module",
     "dependencies": {
-        "next": "^16.3.6",
+        "next": "^16.4.2",
         "normalize.scss": "^0.1.0",
-        "react": "^19.3.0",
-        "react-dom": "^19.3.0",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
         "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.2/xlsx-0.20.2.tgz"
     },
     "devDependencies": {
@@ -27,7 +27,7 @@
         "@types/react": "^19.3.0",
         "@types/react-dom": "^19.3.0",
         "eslint": "^9.39.5",
-        "eslint-config-next": "^16.3.6",
+        "eslint-config-next": "^16.4.2",
         "sass": "^1.105.0",
         "typescript": "^6.0.3"
     },
