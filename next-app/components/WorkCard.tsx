@@ -7,7 +7,6 @@ import type { CSSProperties } from 'react';
 type WorkCardProps = {
     work: Work;
     onSelect: (work: Work) => void;
-    isPriority?: boolean;
 };
 
 /**
@@ -15,7 +14,7 @@ type WorkCardProps = {
  * @param props 制作実績、選択時のコールバック、画像優先読み込み設定。
  * @returns 制作実績カード。
  */
-export const WorkCard = ({ work, onSelect, isPriority = false }: WorkCardProps) => {
+export const WorkCard = ({ work, onSelect }: WorkCardProps) => {
     const { t } = useTranslation();
 
     // カテゴリと担当タグを統合し、重複を除いてカードへ表示する。

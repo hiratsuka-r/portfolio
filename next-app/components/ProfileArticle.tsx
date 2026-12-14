@@ -26,7 +26,7 @@ export const ProfileArticle = () => {
                                 <span key={`${character}-${index}`}>{character}</span>
                             ))}
                         </div>
-                        <Image className="profile-name__image" src="/portfolio/img/22903625.jpg" alt="" width={280} height={280} />
+                        <Image className="profile-name__image" src="/portfolio/img/22903625.jpg" alt="" width={280} height={280} loading="eager" />
                     </div>
                     <div className="profile-name__content">
                         {t<string[]>('profile.自己紹介').map((paragraph) => (
