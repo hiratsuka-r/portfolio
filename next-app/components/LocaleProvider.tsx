@@ -1,12 +1,25 @@
 'use client';
 
 import { defaultLocale, getTranslation, type Locale, type TranslationKey } from '@/tools/dictionary/i18n';
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 
 // ブラウザに保存する言語設定のキー。
 const LOCALE_STORAGE_KEY = 'portfolio-locale';
 const LOCALE_CLASS_NAMES = ['locale-ja', 'locale-en'] as const;
 const LANGUAGE_SWITCHER_TRIGGER_OFFSET = 12;
+const localeListeners = new Set<() => void>();
+
+const subscribeToLocale = (listener: () => void) => {
+    localeListeners.add(listener);
+    return () => localeListeners.delete(listener);
+};
+
+const getLocaleSnapshot = (): Locale => {
+    const savedLocale = window.localStorage.getItem(LOCALE_STORAGE_KEY);
+    return savedLocale === 'ja' || savedLocale === 'en' ? savedLocale : defaultLocale;
+};
+
+const getServerLocaleSnapshot = () => defaultLocale;
 
 const setLocaleClass = (locale: Locale) => {
     document.documentElement.classList.remove(...LOCALE_CLASS_NAMES);
@@ -35,37 +48,30 @@ const LocaleContext = createContext<LocaleContextValue | null>(null);
  * 初回表示は日本語とし、ブラウザに保存された言語があれば復元する。
  */
 export const LocaleProvider = ({ children }: { children: React.ReactNode }) => {
-    const [locale, setLocale] = useState<Locale>(defaultLocale);
+    const locale = useSyncExternalStore(subscribeToLocale, getLocaleSnapshot, getServerLocaleSnapshot);
 
     useEffect(() => {
-        // localStorageはブラウザ上でのみ参照できるため、マウント後に言語設定を読み込む。
-        const savedLocale = window.localStorage.getItem(LOCALE_STORAGE_KEY);
-        if (savedLocale === 'ja' || savedLocale === 'en') {
-            setLocale(savedLocale);
-        }
         // スクリーンリーダーなどにも現在の表示言語を伝える。
-        const currentLocale = savedLocale === 'en' ? 'en' : 'ja';
-        document.documentElement.lang = currentLocale;
-        setLocaleClass(currentLocale);
-        setDocumentMetadata(currentLocale);
+        document.documentElement.lang = locale;
+        setLocaleClass(locale);
+        setDocumentMetadata(locale);
+    }, [locale]);
+
+    const updateLocale = useCallback((nextLocale: Locale) => {
+        // 次回訪問時にも同じ言語を使えるよう、選択結果を保存する。
+        window.localStorage.setItem(LOCALE_STORAGE_KEY, nextLocale);
+        localeListeners.forEach((listener) => listener());
     }, []);
 
     // 言語が変わったときだけContextの値を作り直し、利用コンポーネントを再描画する。
     const value = useMemo(
         () => ({
             locale,
-            setLocale: (nextLocale: Locale) => {
-                // 次回訪問時にも同じ言語を使えるよう、選択結果を保存する。
-                window.localStorage.setItem(LOCALE_STORAGE_KEY, nextLocale);
-                document.documentElement.lang = nextLocale;
-                setLocaleClass(nextLocale);
-                setDocumentMetadata(nextLocale);
-                setLocale(nextLocale);
-            },
+            setLocale: updateLocale,
             // 現在の言語を指定して辞書から文言を取得する。
             t: <T = string,>(key: TranslationKey) => getTranslation<T>(locale, key),
         }),
-        [locale]
+        [locale, updateLocale]
     );
 
     return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
@@ -98,9 +104,7 @@ export const LanguageSwitcher = () => {
             const skillsTop = getTop(skills);
 
             setSectionTheme(
-                worksTop !== undefined && marker >= worksTop && (skillsTop === undefined || marker < skillsTop)
-                    ? 'works'
-                    : 'profile'
+                worksTop !== undefined && marker >= worksTop && (skillsTop === undefined || marker < skillsTop) ? 'works' : 'profile'
             );
         };
 

@@ -63,8 +63,8 @@ export const WorksSection = ({ works: sourceWorks }: { works: WorkSource[] }) =>
     return (
         <>
             <div className="works">
-                {works.map((work, index) => (
-                    <WorkCard key={work.id} work={work} onSelect={selectWork} isPriority={index === 0} />
+                {works.map((work) => (
+                    <WorkCard key={work.id} work={work} onSelect={selectWork} />
                 ))}
             </div>
             <WorkDetailModal
